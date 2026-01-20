@@ -23,9 +23,9 @@ function App() {
 
   const [deleteUserId, setDeleteUserId] = useState(null);
 
-  const handleEditClick = (id) => {
-  setSelectedUserId(id); // store clicked user's ID
-  console.log("Selected User ID:", id); // just to verify
+  const handleEditClick = (user) => {
+  setSelectedUserId(user); // store clicked user's ID
+  // console.log("Selected User ID:", id); // just to verify
 
   // Open the Bootstrap modal manually
   // const modal = new bootstrap.Modal(document.getElementById('exampleModal'));
@@ -50,7 +50,9 @@ function App() {
   }
 
   function handleUpdateChange(e) {
-    setUpdateFormData({ ...updateformData, [e.target.name]: e.target.value });
+    console.log(selectedUserId.id);
+    
+    setSelectedUserId({ ...selectedUserId, [e.target.name]: e.target.value });
   }
 
   async function createUser(e) {
@@ -100,13 +102,13 @@ function App() {
     console.log("Form Data:", updateformData);
 
     try {
-      console.log(selectedUserId)
-      const response = await fetch(`http://localhost:8000/update-user/${selectedUserId}`, {
+      console.log("just before fetch api", selectedUserId)
+      const response = await fetch(`http://localhost:8000/update-user/${selectedUserId.id}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(updateformData), // ✅ send data as JSON
+        body: JSON.stringify(selectedUserId), // ✅ send data as JSON
       });
 
       const result = await response.json();
@@ -144,7 +146,7 @@ function App() {
   return (
     <>
       <div>
-        <button onClick={helloApi}>Call Hello Api</button>
+        {/* <button onClick={helloApi}>Call Hello Api</button> */}
         <div style={{ padding: "20px" }}>
       <h1>Create User</h1>
 
@@ -190,7 +192,7 @@ function App() {
         <td>{user.name}</td>
         <td>{user.password}</td> 
         <td>{user.verification_code}</td>
-        <td><FontAwesomeIcon onClick={()=>{handleEditClick(user.id)}} icon={faEdit} data-bs-toggle="modal"
+        <td><FontAwesomeIcon onClick={()=>{handleEditClick(user)}} icon={faEdit} data-bs-toggle="modal"
   data-bs-target="#exampleModal" style={{ cursor: 'pointer' }} /><FontAwesomeIcon icon={faTrash} onClick={()=>{deleteUser(user.id)}} className="text-danger"
         style={{ cursor: 'pointer' }}/></td>
         
@@ -249,21 +251,21 @@ function App() {
           type="text"
           name="name"
           placeholder="Enter name"
-          value={updateformData.name}
+          value={selectedUserId?.name || ""}
           onChange={handleUpdateChange}
         />
         <input
           type="password"
           name="password"
           placeholder="Enter password"
-          value={updateformData.password}
+          value={selectedUserId?.password || ""}
           onChange={handleUpdateChange}
         />
         <input
           type="text"
           name="verification_code"
           placeholder="Enter verification code"
-          value={updateformData.verification_code}
+          value={selectedUserId?.verification_code || ""}
           onChange={handleUpdateChange}
         />
         <input type="submit" data-bs-dismiss="modal" value="Submit" />
